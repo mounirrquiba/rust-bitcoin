@@ -108,7 +108,7 @@ impl HashEngine {
     /// the hash engine is a multiple of 64. See caveat on [`Self::midstate`].
     ///
     /// Please see docs on [`Midstate`] before using this function.
-    pub const fn can_extract_midstate(&self) -> bool { self.bytes_hashed % 64 == 0 }
+    pub const fn can_extract_midstate(&self) -> bool { self.bytes_hashed.is_multiple_of(64) }
 
     /// Outputs the midstate of the hash engine.
     ///
@@ -218,7 +218,7 @@ impl Midstate {
     /// Panics if `bytes_hashed` is not a multiple of 64.
     #[track_caller]
     pub const fn new(state: [u8; 32], bytes_hashed: u64) -> Self {
-        assert!(bytes_hashed % 64 == 0, "bytes hashed is not a multiple of 64");
+        assert!(bytes_hashed.is_multiple_of(64), "bytes hashed is not a multiple of 64");
 
         Self { bytes: state, bytes_hashed }
     }

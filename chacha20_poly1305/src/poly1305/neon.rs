@@ -198,7 +198,7 @@ mod tests {
                 }
 
                 let mut scalar = Poly1305::new(key);
-                for block in message.chunks_exact(16) {
+                for block in message.as_chunks::<16>().0 {
                     let msg = prepare_padded_message_slice(block, false);
                     for (a, m) in scalar.acc.iter_mut().zip(msg.iter()) {
                         *a += *m;
@@ -208,8 +208,8 @@ mod tests {
 
                 let mut neon = Poly1305::new(key);
                 let powers = r_powers(&neon.r);
-                for chunk in message.chunks_exact(64) {
-                    process_4_blocks(&mut neon.acc, &powers, chunk.try_into().unwrap());
+                for chunk in message.as_chunks::<64>().0 {
+                    process_4_blocks(&mut neon.acc, &powers, chunk);
                 }
                 assert_eq!(neon.tag(), scalar.tag(), "mismatch for fill={:#x}", fill);
             }
